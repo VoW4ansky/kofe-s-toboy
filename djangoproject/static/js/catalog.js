@@ -1,0 +1,229 @@
+const cartButton = document.querySelector('.cart-button');
+const cartCount = document.querySelector('.cart-count');
+const cartDrawer = document.querySelector('.cart-drawer');
+const cartOverlay = document.querySelector('.cart-overlay');
+const cartItems = document.querySelector('.cart-items');
+const cartTotal = document.querySelector('.cart-total strong');
+const checkoutButton = document.querySelector('.checkout-button');
+const customizeDialog = document.querySelector('.customize-dialog');
+const customizeForm = document.querySelector('.customize-form');
+const customizeProduct = document.querySelector('.customize-product');
+const customizePrice = document.querySelector('.customize-price');
+const toast = document.querySelector('.toast');
+let cart = JSON.parse(localStorage.getItem('morning-cart') || '[]');
+let toastTimer;
+let pendingProduct = null;
+
+const selectedCategory = new URLSearchParams(window.location.search).get('category');
+if (selectedCategory) {
+  document.querySelectorAll('.product-card').forEach((card) => {
+    card.hidden = card.dataset.category !== selectedCategory;
+  });
+  document.querySelectorAll('.filter').forEach((filter) => {
+    filter.classList.toggle('active', new URL(filter.href).searchParams.get('category') === selectedCategory);
+  });
+}
+
+function saveCart() {
+  localStorage.setItem('morning-cart', JSON.stringify(cart));
+}
+
+function openCart() {
+  cartDrawer.classList.add('open');
+  cartOverlay.classList.add('open');
+  cartDrawer.setAttribute('aria-hidden', 'false');
+  cartOverlay.setAttribute('aria-hidden', 'false');
+  cartButton.setAttribute('aria-expanded', 'true');
+}
+
+function closeCart() {
+  cartDrawer.classList.remove('open');
+  cartOverlay.classList.remove('open');
+  cartDrawer.setAttribute('aria-hidden', 'true');
+  cartOverlay.setAttribute('aria-hidden', 'true');
+  cartButton.setAttribute('aria-expanded', 'false');
+}
+
+function renderCart() {
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  cartCount.textContent = count;
+  cartCount.classList.toggle('visible', count > 0);
+  cartTotal.textContent = `${Math.round(total)} ₽`;
+  checkoutButton.disabled = cart.length === 0;
+
+  if (!cart.length) {
+    cartItems.innerHTML = '<p class="cart-empty">Корзина пока пуста</p>';
+    return;
+  }
+
+  cartItems.innerHTML = cart.map((item) => `
+    <article class="cart-item" data-key="${escapeHtml(item.key || String(item.id))}">
+      <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}">
+      <div>
+        <p class="cart-item-name">${escapeHtml(item.name)}</p>
+        ${item.customization ? `<p class="cart-item-options">${escapeHtml(item.customization)}</p>` : ''}
+        <span class="cart-item-price">${Math.round(item.price)} ₽</span>
+        <div class="cart-actions">
+          <button class="quantity-button" type="button" data-action="decrease" aria-label="Уменьшить количество">−</button>
+          <span>${item.quantity}</span>
+          <button class="quantity-button" type="button" data-action="increase" aria-label="Увеличить количество">+</button>
+          <button class="cart-remove" type="button" data-action="remove">Удалить</button>
+        </div>
+      </div>
+      <strong>${Math.round(item.price * item.quantity)} ₽</strong>
+    </article>
+  `).join('');
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[character]);
+}
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+function addToCart(product, options = {}) {
+  const customization = (options.labels || []).join(' · ');
+  const key = `${product.id}-${options.key || 'default'}`;
+  const existing = cart.find((item) => (item.key || String(item.id)) === key);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      key,
+      id: product.id,
+      name: product.name,
+      price: product.price + (options.extra || 0),
+      image: product.image,
+      customization,
+      quantity: 1,
+    });
+  }
+
+  saveCart();
+  renderCart();
+  showToast(`${product.name} добавлен в корзину`);
+}
+
+function selectedExtra(select) {
+  return Number(select.selectedOptions[0].dataset.extra || 0);
+}
+
+function updateCustomizePrice() {
+  const size = customizeForm.elements.size;
+  const milk = customizeForm.elements.milk;
+  const syrup = customizeForm.elements.syrup;
+  const shot = customizeForm.elements.extraShot;
+  const extra = selectedExtra(size) +
+    (milk.disabled ? 0 : selectedExtra(milk)) +
+    (syrup.disabled ? 0 : selectedExtra(syrup)) +
+    (shot.checked ? Number(shot.dataset.extra) : 0);
+  customizePrice.textContent = `${Math.round(pendingProduct.price + extra)} ₽`;
+}
+
+function openCustomize(product) {
+  pendingProduct = product;
+  customizeForm.reset();
+  const isEspresso = product.name.toLocaleLowerCase('ru').includes('эспрессо');
+  customizeForm.elements.milk.disabled = isEspresso;
+  customizeForm.elements.syrup.disabled = isEspresso;
+  document.querySelector('.milk-field').hidden = isEspresso;
+  document.querySelector('.syrup-field').hidden = isEspresso;
+  customizeProduct.textContent = product.name;
+  updateCustomizePrice();
+  customizeDialog.showModal();
+}
+
+document.querySelectorAll('.add-button').forEach((button) => {
+  button.addEventListener('click', () => {
+    const product = {
+      id: button.dataset.id,
+      name: button.dataset.name,
+      price: Number(button.dataset.price),
+      image: button.dataset.image,
+    };
+
+    if (button.dataset.category === 'coffee') {
+      openCustomize(product);
+    } else {
+      addToCart(product);
+    }
+  });
+});
+
+customizeForm.addEventListener('change', updateCustomizePrice);
+customizeForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (!pendingProduct) return;
+
+  const size = customizeForm.elements.size;
+  const milk = customizeForm.elements.milk;
+  const syrup = customizeForm.elements.syrup;
+  const shot = customizeForm.elements.extraShot;
+  const isEspresso = pendingProduct.name.toLocaleLowerCase('ru').includes('эспрессо');
+  const labels = [`${size.value} мл`];
+  if (!isEspresso) {
+    labels.push(milk.value);
+    if (syrup.value !== 'Без сиропа') labels.push(`Сироп: ${syrup.value.toLowerCase()}`);
+  }
+  if (shot.checked) labels.push('Дополнительный шот');
+
+  const extra = selectedExtra(size) +
+    (isEspresso ? 0 : selectedExtra(milk) + selectedExtra(syrup)) +
+    (shot.checked ? Number(shot.dataset.extra) : 0);
+  const key = [size.value, isEspresso ? 'espresso' : milk.value, isEspresso ? '' : syrup.value, shot.checked].join('|');
+  addToCart(pendingProduct, { key, labels, extra });
+  customizeDialog.close();
+  pendingProduct = null;
+});
+
+document.querySelector('.customize-close').addEventListener('click', () => customizeDialog.close());
+customizeDialog.addEventListener('click', (event) => {
+  if (event.target === customizeDialog) customizeDialog.close();
+});
+customizeDialog.addEventListener('close', () => {
+  pendingProduct = null;
+});
+
+cartItems.addEventListener('click', (event) => {
+  const actionButton = event.target.closest('[data-action]');
+  if (!actionButton) return;
+
+  const itemElement = actionButton.closest('.cart-item');
+  const item = cart.find((entry) => (entry.key || String(entry.id)) === itemElement.dataset.key);
+  if (!item) return;
+
+  if (actionButton.dataset.action === 'increase') item.quantity += 1;
+  if (actionButton.dataset.action === 'decrease') item.quantity -= 1;
+  if (actionButton.dataset.action === 'remove') item.quantity = 0;
+  cart = cart.filter((entry) => entry.quantity > 0);
+  saveCart();
+  renderCart();
+});
+
+cartButton.addEventListener('click', openCart);
+document.querySelector('.cart-close').addEventListener('click', closeCart);
+cartOverlay.addEventListener('click', closeCart);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeCart();
+});
+
+checkoutButton.addEventListener('click', () => {
+  if (!cart.length) return;
+  showToast('Предзаказ пока недоступен');
+});
+
+renderCart();

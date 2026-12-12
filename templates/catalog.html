@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кофе с тобой — кофе и десерты</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=hero-coffee-photo">
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="{{ base_path }}/" aria-label="Кофе с тобой главная">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44">
+          <path d="M22 38S6.5 29 6.5 16.8C6.5 10.7 10.8 7 16.2 7c3.1 0 5.1 1.5 5.8 3.1C22.9 8.5 24.9 7 28 7c5.4 0 9.5 3.7 9.5 9.8C37.5 29 22 38 22 38Z"/>
+          <path d="M14.5 18.5h15v7.2c0 4.2-3.2 6.8-7.5 6.8s-7.5-2.6-7.5-6.8v-7.2Z"/>
+          <path d="M29.5 21h2.2c2.2 0 3.3 1.3 3.3 3.1 0 2-1.5 3.4-3.8 3.4h-1.7"/>
+          <path d="M18.5 15.3c-1.2-1.4.8-2.4 0-3.8M23 15.3c-1.2-1.4.8-2.4 0-3.8M27.5 15.3c-1.2-1.4.8-2.4 0-3.8"/>
+        </svg>
+      </span>
+      <span>Кофе с тобой</span>
+    </a>
+    <nav class="nav" aria-label="Основная навигация">
+      <a class="active" href="{{ base_path }}/">Меню</a>
+      <a href="#story">О нас</a>
+      <a href="#locations">Адреса</a>
+    </nav>
+    <button class="cart-button" type="button" aria-label="Открыть корзину" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>
+      <span class="cart-count">0</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">НАШЕ МЕНЮ</p>
+        <h1>Тепло<br>в каждой<br><em>чашке</em></h1>
+        <p class="hero-copy">Кофе с собой, десерт к нему и немного времени для себя. Закажите заранее — мы всё приготовим.</p>
+        <a class="hero-link" href="#menu">Выбрать напиток <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-visual">
+        <img src="{% static 'images/hero-coffee.jpg' %}" alt="Свежесваренный кофе с молочной пеной">
+        <div class="hero-note"><span>СВАРЕНО С ЗАБОТОЙ</span><strong>Твоя пауза<br>в ритме города</strong></div>
+      </div>
+    </section>
+
+    <section class="catalog" id="menu" aria-label="Каталог">
+      <div class="filters" aria-label="Фильтр по категориям">
+        <a class="filter {% if not selected_category %}active{% endif %}" href="{{ base_path }}/">Все</a>
+        {% for category in categories %}
+          <a class="filter {% if selected_category == category.slug %}active{% endif %}" href="{{ base_path }}/?category={{ category.slug }}">{{ category.name }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="product-grid">
+        {% for product in products %}
+          <article class="product-card" data-category="{{ product.category.slug }}">
+            <div class="product-image">
+              {% if product.is_featured %}<span class="badge">Хит</span>{% endif %}
+              <img src="{% static product.image|slice:'8:' %}" alt="{{ product.name }}" loading="lazy">
+              <button class="add-button" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{% static product.image|slice:'8:' %}" data-category="{{ product.category.slug }}" aria-label="Добавить {{ product.name }} в корзину">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+            </div>
+            <div class="product-info">
+              <h2>{{ product.name }}</h2>
+              <p>{{ product.description }}</p>
+              <strong>{{ product.price|floatformat:0 }} ₽</strong>
+            </div>
+          </article>
+        {% empty %}
+          <p class="empty">В этой категории пока нет блюд.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="about-section" id="story">
+      <div class="about-intro">
+        <p class="eyebrow">О НАС</p>
+        <h2>Кофе с тобой —<br>где бы ты ни был</h2>
+        <p class="about-copy">Мы находимся в Челябинске и готовим горячий кофе и десерты. Их можно заказать с доставкой — чтобы любимый напиток был рядом дома, на учёбе или в офисе.</p>
+        <p class="about-copy">Сайт задуман для тех, кто ценит своё время: заранее посмотреть меню и подготовить заказ, не стоя в очереди в часы пик. В первую очередь — для студентов и офисных работников.</p>
+      </div>
+      <div class="service-goals">
+        <p class="eyebrow">ИДЕЯ СЕРВИСА</p>
+        <h3>Всё для удобного заказа</h3>
+        <div class="goal-list">
+          <article class="goal-item">
+            <span>01</span>
+            <div><h4>Меню под себя</h4><p>Актуальный ассортимент и возможность настроить напиток по вкусу.</p></div>
+          </article>
+          <article class="goal-item">
+            <span>02</span>
+            <div><h4>Предзаказ без спешки</h4><p>Заказ и онлайн-оплата заранее, чтобы меньше ждать при получении.</p></div>
+          </article>
+          <article class="goal-item">
+            <span>03</span>
+            <div><h4>Понятный статус</h4><p>Отслеживание готовности заказа в реальном времени.</p></div>
+          </article>
+          <article class="goal-item">
+            <span>04</span>
+            <div><h4>Бонусы за любимое</h4><p>Программа лояльности и управление бонусным балансом.</p></div>
+          </article>
+          <article class="goal-item">
+            <span>05</span>
+            <div><h4>Всё о кофейне</h4><p>Адрес, график, карта и информация о свободных местах.</p></div>
+          </article>
+        </div>
+        <p class="goals-note">Это ключевые возможности и цели развития сервиса.</p>
+      </div>
+    </section>
+
+    <section class="locations-section" id="locations">
+      <div>
+        <p class="eyebrow">ЗАГЛЯДЫВАЙТЕ</p>
+        <h2>Мы в Челябинске</h2>
+      </div>
+      <div class="location-details">
+        <div class="location-detail">
+          <span class="detail-label">ГОРОД</span>
+          <strong>Челябинск</strong>
+        </div>
+        <div class="location-detail">
+          <span class="detail-label">ДОСТАВКА</span>
+          <strong>Горячий кофе и десерты по заказу</strong>
+        </div>
+        <p class="location-note">Точный адрес кофейни, часы работы и информация о свободных местах.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="cart-overlay" aria-hidden="true"></div>
+  <aside class="cart-drawer" aria-label="Корзина" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Корзина</h2>
+      <button class="cart-close" type="button" aria-label="Закрыть корзину">&times;</button>
+    </div>
+    <div class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total"><span>Итого</span><strong>0 ₽</strong></div>
+      <button class="checkout-button" type="button">Оформить заказ</button>
+    </div>
+  </aside>
+
+  <dialog class="customize-dialog" aria-labelledby="customize-title">
+    <form class="customize-form">
+      <div class="customize-header">
+        <div>
+          <p class="eyebrow">ВАШ НАПИТОК</p>
+          <h2 id="customize-title">Настроить кофе</h2>
+        </div>
+        <button class="customize-close" type="button" aria-label="Закрыть">&times;</button>
+      </div>
+      <p class="customize-product"></p>
+      <label class="customize-field">
+        <span>Объём</span>
+        <select name="size">
+          <option value="200" data-extra="0">200 мл — стандартный</option>
+          <option value="300" data-extra="50">300 мл — +50 ₽</option>
+        </select>
+      </label>
+      <label class="customize-field milk-field">
+        <span>Молоко</span>
+        <select name="milk">
+          <option value="Обычное молоко" data-extra="0">Обычное молоко</option>
+          <option value="Безлактозное" data-extra="50">Безлактозное — +50 ₽</option>
+          <option value="Овсяное" data-extra="70">Овсяное — +70 ₽</option>
+        </select>
+      </label>
+      <label class="customize-field syrup-field">
+        <span>Сироп</span>
+        <select name="syrup">
+          <option value="Без сиропа" data-extra="0">Без сиропа</option>
+          <option value="Ванильный" data-extra="40">Ванильный — +40 ₽</option>
+          <option value="Карамельный" data-extra="40">Карамельный — +40 ₽</option>
+        </select>
+      </label>
+      <label class="customize-checkbox">
+        <input type="checkbox" name="extraShot" data-extra="60">
+        <span>Дополнительный шот эспрессо <strong>+60 ₽</strong></span>
+      </label>
+      <div class="customize-bottom">
+        <strong class="customize-price"></strong>
+        <button class="customize-submit" type="submit">Добавить в корзину</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite">Добавлено в корзину</div>
+  <script src="{% static 'js/catalog.js' %}?v=3"></script>
+</body>
+</html>

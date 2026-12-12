@@ -1,0 +1,122 @@
+[
+  {
+    "model": "catalog.category",
+    "pk": 1,
+    "fields": {
+      "name": "Кофе",
+      "slug": "coffee"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 2,
+    "fields": {
+      "name": "Десерты",
+      "slug": "desserts"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 3,
+    "fields": {
+      "name": "Завтраки",
+      "slug": "breakfast"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 1,
+    "fields": {
+      "category": 1,
+      "name": "Эспрессо",
+      "description": "Насыщенный и яркий, без молока",
+      "price": "250.00",
+      "image": "/static/images/espresso.jpg",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 2,
+    "fields": {
+      "category": 1,
+      "name": "Капучино",
+      "description": "Классический с бархатной молочной пеной",
+      "price": "320.00",
+      "image": "/static/images/cappuccino.jpg",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 3,
+    "fields": {
+      "category": 1,
+      "name": "Флэт уайт",
+      "description": "Двойной ристретто и нежное молоко",
+      "price": "350.00",
+      "image": "/static/images/flat-white.jpg",
+      "is_featured": false
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 4,
+    "fields": {
+      "category": 1,
+      "name": "Матча латте",
+      "description": "Зеленый чай, молоко и ваниль",
+      "price": "390.00",
+      "image": "/static/images/matcha.jpg",
+      "is_featured": false
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 5,
+    "fields": {
+      "category": 2,
+      "name": "Круассан",
+      "description": "Слоеный французский круассан",
+      "price": "280.00",
+      "image": "/static/images/croissant.jpg",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 6,
+    "fields": {
+      "category": 2,
+      "name": "Классический чизкейк",
+      "description": "Нежный творожный сыр и песочное тесто",
+      "price": "420.00",
+      "image": "/static/images/cheesecake.jpg",
+      "is_featured": false
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 7,
+    "fields": {
+      "category": 2,
+      "name": "Шоколадный брауни",
+      "description": "Темный шоколад и грецкий орех",
+      "price": "360.00",
+      "image": "/static/images/brownie.jpg",
+      "is_featured": false
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 8,
+    "fields": {
+      "category": 3,
+      "name": "Французский тост",
+      "description": "Бриошь, ягоды и кленовый сироп",
+      "price": "490.00",
+      "image": "/static/images/french-toast.jpg",
+      "is_featured": true
+    }
+  }
+]

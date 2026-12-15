@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — Кофе с тобой</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=auth-brand">
+</head>
+<body>
+  <header class="header simple-header">
+    <a class="brand" href="{% url 'catalog' %}" aria-label="Кофе с тобой главная">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 44 44">
+          <path d="M22 38S6.5 29 6.5 16.8C6.5 10.7 10.8 7 16.2 7c3.1 0 5.1 1.5 5.8 3.1C22.9 8.5 24.9 7 28 7c5.4 0 9.5 3.7 9.5 9.8C37.5 29 22 38 22 38Z"/>
+          <path d="M14.5 18.5h15v7.2c0 4.2-3.2 6.8-7.5 6.8s-7.5-2.6-7.5-6.8v-7.2Z"/>
+          <path d="M29.5 21h2.2c2.2 0 3.3 1.3 3.3 3.1 0 2-1.5 3.4-3.8 3.4h-1.7"/>
+          <path d="M18.5 15.3c-1.2-1.4.8-2.4 0-3.8M23 15.3c-1.2-1.4.8-2.4 0-3.8M27.5 15.3c-1.2-1.4.8-2.4 0-3.8"/>
+        </svg>
+      </span>
+      <span>Кофе с тобой</span>
+    </a>
+    <a class="account-link" href="{% url 'catalog' %}">Вернуться в меню</a>
+  </header>
+  <main class="account-page">
+    <section class="account-card">
+      <p class="eyebrow">КОФЕ С ТОБОЙ</p>
+      <h1>{{ title }}</h1>
+      <form method="post" class="account-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% for error in form.non_field_errors %}
+          <p class="form-error">{{ error }}</p>
+        {% endfor %}
+        {% for field in form %}
+          <label class="form-field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+          </label>
+        {% endfor %}
+        <button class="account-submit" type="submit">{{ submit_label }}</button>
+      </form>
+      <a class="alternate-link" href="{{ alternate_url }}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">{{ alternate_label }}</a>
+    </section>
+  </main>
+</body>
+</html>

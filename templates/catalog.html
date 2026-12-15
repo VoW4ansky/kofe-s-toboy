@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Кофе с тобой — кофе и десерты</title>
-  {% load static %}
+  {% load static l10n %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@1&family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=hero-coffee-photo">
+  <link rel="stylesheet" href="{% static 'css/catalog.css' %}?v=sticky-filters-3">
 </head>
 <body>
   <header class="header">
@@ -28,10 +28,27 @@
       <a href="#story">О нас</a>
       <a href="#locations">Адреса</a>
     </nav>
-    <button class="cart-button" type="button" aria-label="Открыть корзину" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>
-      <span class="cart-count">0</span>
-    </button>
+    <div class="header-actions">
+      {% if auth_enabled %}
+        {% if user.is_authenticated %}
+          <a class="account-link" href="{% url 'account' %}">Мой аккаунт</a>
+          <form action="{% url 'logout' %}" method="post" class="logout-form">
+            {% csrf_token %}
+            <button class="account-link logout-button" type="submit">Выйти</button>
+          </form>
+        {% else %}
+          <a class="account-link" href="{% url 'login' %}">Войти</a>
+          <a class="account-link register-link" href="{% url 'register' %}">Регистрация</a>
+        {% endif %}
+      {% endif %}
+      <button class="cart-button" type="button"
+              data-checkout-url="{{ checkout_url|default:'' }}"
+              data-login-url="{{ login_url|default:'' }}"
+              aria-label="Открыть корзину" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg>
+        <span class="cart-count">0</span>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -62,7 +79,7 @@
             <div class="product-image">
               {% if product.is_featured %}<span class="badge">Хит</span>{% endif %}
               <img src="{% static product.image|slice:'8:' %}" alt="{{ product.name }}" loading="lazy">
-              <button class="add-button" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{% static product.image|slice:'8:' %}" data-category="{{ product.category.slug }}" aria-label="Добавить {{ product.name }} в корзину">
+              <button class="add-button" type="button" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price|unlocalize }}" data-image="{% static product.image|slice:'8:' %}" data-category="{{ product.category.slug }}" aria-label="Добавить {{ product.name }} в корзину">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               </button>
             </div>
@@ -191,6 +208,9 @@
   </dialog>
 
   <div class="toast" role="status" aria-live="polite">Добавлено в корзину</div>
-  <script src="{% static 'js/catalog.js' %}?v=3"></script>
+  {% if auth_enabled %}
+    <form class="csrf-token-form" aria-hidden="true">{% csrf_token %}</form>
+  {% endif %}
+  <script src="{% static 'js/catalog.js' %}?v=8"></script>
 </body>
 </html>

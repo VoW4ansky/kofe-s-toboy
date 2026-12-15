@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мой аккаунт — Кофе с тобой</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+</head>
+<body>
+  <header class="header simple-header">
+    <a class="brand" href="{% url 'catalog' %}">Кофе с тобой</a>
+    <div class="header-actions">
+      <a class="account-link" href="{% url 'catalog' %}">Меню</a>
+      <form action="{% url 'logout' %}" method="post" class="logout-form">
+        {% csrf_token %}
+        <button class="account-link logout-button" type="submit">Выйти</button>
+      </form>
+    </div>
+  </header>
+  <main class="account-page">
+    <section class="account-card account-orders">
+      <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+      <h1>Здравствуйте, {{ request.user.username }}</h1>
+      <h2>История заказов</h2>
+      {% for order in orders %}
+        <article class="order-card">
+          <div class="order-heading">
+            <strong>Заказ №{{ order.pk }}</strong>
+            <span>{{ order.get_status_display }}</span>
+          </div>
+          <p>{{ order.created_at|date:'d.m.Y H:i' }} · {{ order.total|floatformat:2 }} ₽</p>
+          <ul>
+            {% for item in order.items.all %}
+              <li>{{ item.product_name }}{% if item.customization %} ({{ item.customization }}){% endif %} × {{ item.quantity }}</li>
+            {% endfor %}
+          </ul>
+          {% if order.status == 'pending' and order.payment_id %}
+            <a class="alternate-link" href="{% url 'payment_return' order.pk %}">Проверить оплату</a>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="account-muted">Заказов пока нет — выберите что-нибудь в меню.</p>
+      {% endfor %}
+      <a class="account-submit account-menu-link" href="{% url 'catalog' %}">Перейти в меню</a>
+    </section>
+  </main>
+</body>
+</html>

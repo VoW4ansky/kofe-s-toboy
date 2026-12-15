@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказ №{{ order.pk }} — Кофе с тобой</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/catalog.css' %}">
+</head>
+<body>
+  <header class="header simple-header">
+    <a class="brand" href="{% url 'catalog' %}">Кофе с тобой</a>
+    <a class="account-link" href="{% url 'account' %}">Мой аккаунт</a>
+  </header>
+  <main class="account-page">
+    <section class="account-card">
+      <p class="eyebrow">ЗАКАЗ №{{ order.pk }}</p>
+      {% if order.status == 'paid' %}
+        <h1>Оплата прошла успешно</h1>
+        <p>Спасибо! Заказ на {{ order.total|floatformat:2 }} ₽ принят.</p>
+      {% elif order.status == 'canceled' or order.status == 'payment_failed' %}
+        <h1>Оплата не завершена</h1>
+        <p>Заказ не оплачен. Вернитесь в меню и попробуйте оформить его снова.</p>
+      {% elif payment_error %}
+        <h1>Не удалось проверить платёж</h1>
+        <p>Статус заказа: {{ order.get_status_display }}. Попробуйте обновить эту страницу позже.</p>
+      {% else %}
+        <h1>Ожидаем подтверждение оплаты</h1>
+        <p>Статус заказа: {{ order.get_status_display }}. Если вы только что оплатили, обновите страницу через минуту.</p>
+      {% endif %}
+      <a class="account-submit account-menu-link" href="{% url 'account' %}">К моим заказам</a>
+    </section>
+  </main>
+</body>
+</html>
